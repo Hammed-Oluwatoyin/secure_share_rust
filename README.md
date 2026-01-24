@@ -50,7 +50,7 @@ A production-ready **Rust backend API** for secure file sharing with **end-to-en
 
 ```bash
 git clone https://github.com/Hammed-Oluwatoyin/secure_share_rust.git
-cd file-share-rust-backend
+cd secure_share_rust
 ```
 
 ---
