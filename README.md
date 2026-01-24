@@ -49,7 +49,7 @@ A production-ready **Rust backend API** for secure file sharing with **end-to-en
 ### 1️⃣ Clone the repository
 
 ```bash
-git clone https://github.com/AarambhDevHub/file-share-rust-backend.git
+git clone https://github.com/Hammed-Oluwatoyin/secure_share_rust.git
 cd file-share-rust-backend
 ```
 
