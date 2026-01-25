@@ -3,7 +3,7 @@ use std::sync::Arc;
 use axum::{extract::Query, response::IntoResponse, routing::{get, put}, Extension, Json, Router};
 use validator::Validate;
 
-use crate::{db::UserExt, dtos::{EmailListResponseDto, FilterEmailDto, FilterUserDto, NameUpdateDto, Response, SearchQueryByEmailDTO, UserData, UserPasswordUpdateDto, UserResponseDto}, error::{ErrorMessage, HttpError}, middleware::JWTAuthMiddeware, utils::password, AppState};
+use crate::{db::{UserRepository}, dtos::{EmailListResponseDto, FilterEmailDto, FilterUserDto, NameUpdateDto, Response, SearchQueryByEmailDTO, UserData, UserPasswordUpdateDto, UserResponseDto}, error::{ErrorMessage, HttpError}, middleware::JWTAuthMiddeware, utils::password, AppState};
 
 
 pub fn users_handler() -> Router {
@@ -99,7 +99,7 @@ pub async fn update_user_password(
 
     let response = Response {
         message: "Password updated successfully".to_string(),
-        status: "success",
+        status: "success".to_string(),
     };
 
     Ok(Json(response))

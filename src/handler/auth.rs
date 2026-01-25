@@ -1,15 +1,16 @@
 use std::sync::Arc;
 
 use axum::{http::{header, HeaderMap, StatusCode}, response::IntoResponse, routing::post, Extension, Json, Router};
-use axum_extra::extract::cookie::Cookie;
+use axum_extra::extract::cookie::{Cookie, SameSite};
 use validator::Validate;
 
-use crate::{db::UserExt, dtos::{LoginUserDto, RegisterUserDto, Response, UserLoginResponseDto}, error::{ErrorMessage, HttpError}, utils::{keys::generate_key, password, token}, AppState};
+use crate::{db::UserRepository, dtos::{LoginUserDto, RegisterUserDto, Response, UserLoginResponseDto}, error::{ErrorMessage, HttpError}, utils::{keys::generate_key, password, token}, AppState};
 
 pub fn auth_handler() -> Router {
     Router::new()
         .route("/register", post(register))
         .route("/login", post(login))
+        .route("/logout", post(logout))
 }
 
 
@@ -33,7 +34,7 @@ pub async fn register(
 
             Ok((StatusCode::CREATED, Json(Response {
                 message: "Registrations successful!".to_string(),
-                status: "success",
+                status: "success".to_string(),
             })))
         },
         Err(sqlx::Error::Database(db_err)) => {
@@ -79,6 +80,7 @@ pub async fn login(
             .path("/")
             .max_age(cookie_duration)
             .http_only(true)
+            .same_site(SameSite::Lax)
             .build();
 
         let response = Json(UserLoginResponseDto {
@@ -100,5 +102,31 @@ pub async fn login(
     } else {
         Err(HttpError::bad_request(ErrorMessage::WrongCredentials.to_string()))
     }
+}
 
+pub async fn logout() -> Result<impl IntoResponse, HttpError> {
+    // Create a cookie with the same name but expired/empty value
+    let cookie = Cookie::build(("token", ""))
+        .path("/")
+        .max_age(time::Duration::seconds(0))
+        .http_only(true)
+        .same_site(SameSite::Lax)
+        .build();
+
+    let response = Json(Response {
+        message: "Logged out successfully".to_string(),
+        status: "success".to_string(),
+    });
+
+    let mut headers = HeaderMap::new();
+
+    headers.append(
+        header::SET_COOKIE,
+        cookie.to_string().parse().unwrap()
+    );
+
+    let mut response = response.into_response();
+    response.headers_mut().extend(headers);
+
+    Ok(response)
 }

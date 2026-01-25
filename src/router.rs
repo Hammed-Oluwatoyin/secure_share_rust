@@ -3,7 +3,7 @@ use std::sync::Arc;
 use axum::{middleware, Extension, Router};
 use tower_http::trace::TraceLayer;
 
-use crate::{handler::{auth::auth_handler, file::file_handle, file_query::get_file_list_handler, user::users_handler}, middleware::auth, AppState};
+use crate::{AppState, handler::{auth::auth_handler, file::{file_handler}, file_query::get_file_list_handler, user::users_handler}, middleware::auth};
 
 pub fn create_router(app_state: Arc<AppState>) -> Router {
     let api_route = Router::new()
@@ -15,7 +15,7 @@ pub fn create_router(app_state: Arc<AppState>) -> Router {
         )
         .nest(
             "/file",
-            file_handle()
+            file_handler()
             .layer(middleware::from_fn(auth)) 
         )
         .nest(
