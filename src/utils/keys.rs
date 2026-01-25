@@ -5,7 +5,7 @@ use rand::rngs::OsRng;
 use rsa::{pkcs1::{EncodeRsaPrivateKey, EncodeRsaPublicKey}, RsaPrivateKey, RsaPublicKey};
 use base64::{engine::general_purpose::STANDARD, Engine};
 
-use crate::{db::UserExt, error::HttpError, models::User, AppState};
+use crate::{db::UserRepository, error::HttpError, models::User, AppState};
 
 
 

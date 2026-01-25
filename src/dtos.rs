@@ -153,9 +153,10 @@ pub struct UserLoginResponseDto {
     pub token: String,
 }
 
-#[derive(Serialize, Deserialize)]
+// CHANGED: Made status a String instead of &'static str for consistency
+#[derive(Debug, Serialize, Deserialize)]
 pub struct Response {
-    pub status: &'static str,
+    pub status: String,
     pub message: String,
 }
 

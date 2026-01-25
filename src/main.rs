@@ -11,9 +11,10 @@ mod router;
 
 use std::sync::Arc;
 
+use axum::extract::DefaultBodyLimit;
 use axum::http::{header::{ACCEPT, AUTHORIZATION, CONTENT_TYPE}, HeaderValue, Method};
 use config::Config;
-use db::{DBClient, UserExt};
+use db::{DBClient, SharedLinkRepository};
 use dotenv::dotenv;
 use router::create_router;
 use sqlx::postgres::PgPoolOptions;
@@ -55,7 +56,7 @@ async fn main() {
         .allow_origin("http://localhost:3000".parse::<HeaderValue>().unwrap())
         .allow_headers([AUTHORIZATION, ACCEPT, CONTENT_TYPE])
         .allow_credentials(true)
-        .allow_methods([Method::GET, Method::POST, Method::PUT]);
+        .allow_methods([Method::GET, Method::POST, Method::PUT, Method::DELETE, Method::OPTIONS]);
 
     let db_client = DBClient::new(pool);
     let app_state = AppState {
@@ -85,7 +86,9 @@ async fn main() {
         sched.start().await.unwrap();
     });
 
-    let app = create_router(Arc::new(app_state.clone())).layer(cors.clone());
+    let app = create_router(Arc::new(app_state.clone()))
+        .layer(DefaultBodyLimit::max(50 * 1024 * 1024))  // 50MB limit
+        .layer(cors.clone());
         
     println!(
         "{}",
